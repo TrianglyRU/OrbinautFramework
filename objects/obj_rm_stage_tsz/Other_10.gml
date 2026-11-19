@@ -3,7 +3,7 @@ drp_room_icon = "stage_tsz";
 
 sprite_set_animation(spr_asset_tsz, 12);
 
-var _fy = 0.056179775;
+var _fy = 0.050847458;
 
 bg_parallax("Discs_1", 0.375, _fy, -0.100, 0, 0);
 bg_parallax("Discs_2", 0.340, _fy, -0.025, 0, 0);

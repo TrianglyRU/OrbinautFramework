@@ -71,19 +71,19 @@ function bg_parallax_scaled(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, 
 			return;
 		}
 		
-		if !surface_exists(obj_game.bg_surface) 
+		if !surface_exists(obj_game.bg_helper_surface) 
 		{
-			obj_game.bg_surface = surface_create(2, 2);
+			obj_game.bg_helper_surface = surface_create(2, 2);
 		}
 		
-		if surface_get_width(obj_game.bg_surface) != _rw || surface_get_height(obj_game.bg_surface) != _rh
+		if surface_get_width(obj_game.bg_helper_surface) != _rw || surface_get_height(obj_game.bg_helper_surface) != _rh
 		{
-			surface_resize(obj_game.bg_surface, _rw, _rh);
+			surface_resize(obj_game.bg_helper_surface, _rw, _rh);
 		}
 		
 		prev_shader = shader_current();
 		
-		surface_set_target(obj_game.bg_surface);
+		surface_set_target(obj_game.bg_helper_surface);
 		draw_clear_alpha(c_white, 0);
 	
 		// Views the same room area as the camera (draw in room coordinates)
@@ -114,6 +114,11 @@ function bg_parallax_scaled(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, 
 			shader_set(prev_shader);
 		}
 		
-		draw_surface(obj_game.bg_surface, camera_get_view_x(_c), camera_get_view_y(_c));
+		draw_surface(obj_game.bg_helper_surface, camera_get_view_x(_c), camera_get_view_y(_c));
 	}));
+	
+	if _scale_target_y != -1 && _factor_y == 0
+	{
+		show_debug_message($"[INFO] Recommened factor_y for {sprite_get_name(_sprite_id)}: {string_format((layer_get_y(_layer) - camera_get_height(0) * 0.5) / (_scale_target_y - camera_get_height(0) * 0.5), 10, 9)}");
+	}
 }

@@ -1,5 +1,5 @@
 {
-  "$GMNotes":"v1",
+  "$GMNotes":"v2",
   "%Name":"RGB-9",
   "name":"RGB-9",
   "parent":{
