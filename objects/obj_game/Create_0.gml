@@ -72,6 +72,8 @@ bg_distance_x = 0;
 bg_distance_y = 0;
 bg_scroll_x = 0;
 bg_scroll_y = 0;
+bg_helper_surface = -1;
+bg_data = ds_map_create();
 
 #endregion
 
@@ -85,6 +87,7 @@ enum COLLISION_LAYER
 }
 
 #macro TILE_SIZE 16
+#macro TILE_SUB_SIZE 4
 #macro TILE_EMPTY_ANGLE -4
 
 /// @function _get_layer
@@ -238,7 +241,6 @@ for (var _i = 0; _i < INPUT_SLOT_COUNT; _i++)
 #macro PALETTE_MAP_LEVEL 2
 
 palette_bound = room_height;
-palette_masks = array_create(8, -1);
 palette_maps = ds_map_create();
 palette_maps_keys = undefined;
 palette_entry_current = undefined;
@@ -259,6 +261,7 @@ depth = 16000;
 #macro RENDER_DEPTH_HUD_PRIORITY 0
 #macro RENDER_DEPTH_HUD 25
 #macro RENDER_DEPTH_PRIORITY 50
+#macro RENDER_SURFACE_MIN_SIZE 2
 
 #macro VIEW_COUNT 4
 #macro FOR_EACH_VIEW for (var _v = 0; _v < VIEW_COUNT; _v++)

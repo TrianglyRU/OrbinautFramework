@@ -36,7 +36,7 @@ function scr_player_carry()
 			var _dist_x = floor(_player.x) - floor(x);
 			var _dist_y = floor(_player.y) - floor(y);
 			
-			if abs(_dist_x) < 16 && abs(_dist_y) - 32 < 16
+			if abs(_dist_x) < 16 && _dist_y >= 32 && _dist_y < 48
 			{
 				carry_target = _player;
 				

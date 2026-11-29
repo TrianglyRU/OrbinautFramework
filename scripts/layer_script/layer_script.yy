@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"bg_clear_all",
+  "%Name":"layer_script",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"bg_clear_all",
+  "name":"layer_script",
   "parent":{
-    "name":"Background",
-    "path":"folders/Functions/Background.yy",
+    "name":"Layers",
+    "path":"folders/Functions/Layers.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

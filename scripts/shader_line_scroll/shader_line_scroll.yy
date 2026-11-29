@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"layer_script_begin_draw",
+  "%Name":"shader_line_scroll",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"layer_script_begin_draw",
+  "name":"shader_line_scroll",
   "parent":{
-    "name":"Layers",
-    "path":"folders/Functions/Layers.yy",
+    "name":"Shaders",
+    "path":"folders/Functions/Shaders.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

@@ -15,6 +15,11 @@ for (var _i = 0; _i < AUDIO_CHANNEL_COUNT; _i++)
 
 audio_emitter_free(audio_emitter_sfx);
 
+// BACKGROUND
+
+ds_map_destroy(bg_data);
+surface_free(bg_helper_surface);
+
 // CULLING
 
 ds_list_destroy(stopped_objects);
@@ -29,11 +34,6 @@ ds_list_destroy(input_down);
 ds_list_destroy(input_press);
 
 // PALETTE
-
-for (var _i = 0; _i < 8; _i++)
-{
-	surface_free(palette_masks[_i]);
-}
 
 ds_map_destroy(palette_maps);
 

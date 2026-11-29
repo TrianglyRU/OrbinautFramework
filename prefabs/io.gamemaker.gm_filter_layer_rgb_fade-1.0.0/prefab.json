@@ -6,6 +6,7 @@
   "Exports":[
     {"$PrefabExportMetadata":"v4","AssetName":"_filter_layer_rgb_fade_shader","Description":"Shader","DisplayName":"_filter_layer_rgb_fade_shader","FolderPath":"Shaders","ResourceType":"GMShader","ResourceVersion":0,},
   ],
+  "IsModified":true,
   "PackageId":"io.gamemaker.gm_filter_layer_rgb_fade",
   "Version":"1.0.0",
 }

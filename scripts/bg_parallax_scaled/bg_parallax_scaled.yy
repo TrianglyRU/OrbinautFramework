@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"bg_convert_scaled",
+  "%Name":"bg_parallax_scaled",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"bg_convert_scaled",
+  "name":"bg_parallax_scaled",
   "parent":{
     "name":"Background",
     "path":"folders/Functions/Background.yy",
