@@ -9,7 +9,10 @@
     "name":"Green Hill",
     "path":"folders/Objects/Green Hill.yy",
   },
-  "parentObjectId":null,
+  "parentObjectId":{
+    "name":"obj_spikes_h",
+    "path":"objects/obj_spikes_h/obj_spikes_h.yy",
+  },
   "persistent":false,
   "physicsAngularDamping":0.1,
   "physicsDensity":0.5,

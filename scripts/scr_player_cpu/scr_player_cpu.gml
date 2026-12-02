@@ -161,15 +161,10 @@ function scr_player_cpu()
 	            break;
 	        }
 			
-			if state >= PLAYER_STATE.MANUAL_INTERACT
+			if state >= PLAYER_STATE.MANUAL_NO_INTERACT || carry_target != noone
 			{
 				break;
 			}
-			
-	        if carry_target != noone || action == ACTION.CARRIED
-	        {
-	            break;
-	        }
 			
 	        if cpu_control_timer > 0
 	        {

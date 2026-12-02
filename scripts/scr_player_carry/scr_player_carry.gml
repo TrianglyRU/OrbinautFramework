@@ -26,26 +26,25 @@ function scr_player_carry()
 				continue;
 			}
 			
-			var _player = player_get(_p);	
+			var _player = player_get(_p);
 			
 			if _player.action != ACTION.NONE || _player.state != PLAYER_STATE.DEFAULT
 			{
 				continue;
 			}
-		
+			
 			var _dist_x = floor(_player.x) - floor(x);
 			var _dist_y = floor(_player.y) - floor(y);
 			
 			if abs(_dist_x) < 16 && _dist_y >= 32 && _dist_y < 48
 			{
 				carry_target = _player;
-				
-				_player.reset_substate();		
-				_player.animation = ANIM.GRAB;
-				_player.action = ACTION.CARRIED;
+				carry_target.reset_substate();
+				carry_target.state = PLAYER_STATE.MANUAL;
+				carry_target.animation = ANIM.GRAB;
 				
 				audio_sfx_play(snd_grab);
-				_attach_to_tails(_player);		
+				_attach_target_to_tails();
 				
 				with _player
 				{
@@ -56,12 +55,23 @@ function scr_player_carry()
 			}	
 		}
 	}
-	else if carry_target.action != ACTION.CARRIED
+	
+	// If target's state was forcibly changed, they probably got hit or landed; clear carry
+	else if carry_target.state != PLAYER_STATE.MANUAL
 	{
-		clear_carry();
+		reset_carry_flags();
 	}
+	
+	// If the target's current position (before update) doesn't match the position manually set last frame, they were probably pushed by an object; clear carry
+	else if floor(carry_target.x) != floor(carry_target_x) || floor(carry_target.y) != floor(carry_target_y)
+	{
+		free_carry_target();
+		reset_carry_flags();
+	}
+	
 	else if carry_target.input_press_action_any()
 	{
+		carry_target.state = PLAYER_STATE.DEFAULT;
 		carry_target.is_jumping = true;
 		carry_target.action = ACTION.NONE;
 		carry_target.animation = ANIM.SPIN;
@@ -85,13 +95,9 @@ function scr_player_carry()
 		
 		audio_sfx_play(snd_jump);
 	}
-	else if floor(carry_target.x) != floor(carry_target_x) || floor(carry_target.y) != floor(carry_target_y)
-	{
-		clear_carry();
-	}
 	else
 	{
-		_attach_to_tails(carry_target);
+		_attach_target_to_tails();
 		
 		with carry_target
 		{
@@ -101,18 +107,18 @@ function scr_player_carry()
 }
 
 /// @self scr_player_carry
-function _attach_to_tails(_attached_player)
+function _attach_target_to_tails()
 {
 	var _target_x = x;
 	var _target_y = y + 28;
 	
-	_attached_player.x = _target_x;
-	_attached_player.y = _target_y;
-	_attached_player.image_xscale = facing;
-	_attached_player.facing = facing;
-	_attached_player.vel_x = vel_x;
-	_attached_player.vel_y = vel_y;
-	
 	carry_target_x = _target_x;
 	carry_target_y = _target_y;
+	
+	carry_target.x = carry_target_x;
+	carry_target.y = carry_target_y;
+	carry_target.image_xscale = facing;
+	carry_target.facing = facing;
+	carry_target.vel_x = vel_x;
+	carry_target.vel_y = vel_y;
 }

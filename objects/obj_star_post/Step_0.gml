@@ -5,7 +5,12 @@ if state != STAR_POST_STATE.IDLE
 
 var _player = player_get(0);
 
-if _player.state < PLAYER_STATE.MANUAL_NO_INTERACT && point_in_rectangle(floor(_player.x), floor(_player.y), bbox_left, bbox_top, bbox_right - 1, bbox_bottom - 1)
+if _player.state >= PLAYER_STATE.DEBUG_MODE
+{
+	return;
+}
+
+if point_in_rectangle(floor(_player.x), floor(_player.y), bbox_left, bbox_top, bbox_right - 1, bbox_bottom - 1)
 {
 	global.checkpoint_data =
 	[

@@ -50,7 +50,6 @@
     {"$GMFolder":"","%Name":"Level Select","folderPath":"folders/Objects/Level Select.yy","name":"Level Select","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Player","folderPath":"folders/Objects/Player.yy","name":"Player","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Stage","folderPath":"folders/Objects/Stage.yy","name":"Stage","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"System","folderPath":"folders/Objects/System.yy","name":"System","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Trial Stadium","folderPath":"folders/Objects/Trial Stadium.yy","name":"Trial Stadium","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Giganorbi","folderPath":"folders/Objects/Trial Stadium/Giganorbi.yy","name":"Giganorbi","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Rooms","folderPath":"folders/Rooms.yy","name":"Rooms","resourceType":"GMFolder","resourceVersion":"2.0",},

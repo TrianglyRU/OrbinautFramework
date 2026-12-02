@@ -32,7 +32,7 @@ enum PLAYER_STATE
 {
 	DEFAULT,
 	HURT,
-	MANUAL_INTERACT,
+	MANUAL,
 	MANUAL_NO_INTERACT,
 	DEBUG_MODE,
 	DEATH,
@@ -73,8 +73,7 @@ enum ACTION
 	FLIGHT,
 	TRANSFORM,
 	HAMMER_DASH,
-	HAMMER_SPIN,
-	CARRIED
+	HAMMER_SPIN
 }
 
 enum GLIDE_STATE
@@ -168,10 +167,10 @@ on_fade_death_restart = function()
 	{
 		game_clear_level_data();
 		room_restart();
-		
+
 		return true;
 	}
-			
+
 	return false;
 }
 
@@ -184,13 +183,13 @@ set_velocity = function()
 respawn = function()
 {
 	event_perform(ev_create, 0);
-	
+
 	if player_index > 0
 	{
 		x = 127;
 		y = 0;
 		visible = false;
-		depth = RENDER_DEPTH_PRIORITY + player_index;	
+		depth = RENDER_DEPTH_PRIORITY + player_index;
 		cpu_state = CPU_STATE.RESPAWN_INIT;
 		state = PLAYER_STATE.MANUAL_NO_INTERACT;
 		is_grounded = false;
@@ -211,13 +210,13 @@ reset_substate = function()
 		break;
 
 		case ACTION.FLIGHT:
-		
+
 			audio_stop_sound(snd_flight);
 			audio_stop_sound(snd_flight_2);
-			
+
 		break;
 	}
-	
+
 	// Clear stuff
 	action = ACTION.NONE;
 	shield_state = SHIELD_STATE.NONE;
@@ -231,7 +230,8 @@ reset_substate = function()
 	visual_angle = 0;
 	radius_x = radius_x_normal;
 	radius_y = radius_y_normal;
-	clear_carry();
+	free_carry_target();
+	reset_carry_flags();
 	reset_gravity();
 }
 
@@ -260,12 +260,12 @@ land = function()
 {
 	is_grounded = true;
 	reset_gravity();
-	
+
 	if action == ACTION.HAMMER_DASH
 	{
 		return;
 	}
-	
+
 	if action == ACTION.SPIN_DASH || action == ACTION.DASH
 	{
 		// Retain the charge
@@ -273,26 +273,26 @@ land = function()
 		{
 			spd = dash_vel;
 		}
-		
+
 		vel_x = 0;
-		
+
 		return;
 	}
-	
+
 	var _shield = global.player_shields[player_index];
-	
+
 	if _shield == SHIELD.BUBBLE && shield_state == SHIELD_STATE.ACTIVE
 	{
 		var _force = is_underwater ? -4 : -7.5;
-		
+
 		vel_y = _force * dcos(angle);
 		vel_x = _force * dsin(angle);
 		shield_state = SHIELD_STATE.NONE;
 		on_object = noone;
 		is_grounded = false;
-		
+
 		audio_sfx_play(snd_shield_bubble_2);
-		
+
 		with obj_shield
 		{
 			if player == other.id
@@ -300,7 +300,7 @@ land = function()
 				bubble_shield_bounce_animation();
 			}
 		}
-		
+
 		return;
 	}
 
@@ -308,42 +308,43 @@ land = function()
 	{
 		spd = 0;
 	}
-	
+
 	var _rotation_bounds = get_rotation_bounds();
-	
+
 	state = PLAYER_STATE.DEFAULT;
 	cpu_state = CPU_STATE.MAIN;
-	
+
 	if shield_state != SHIELD_STATE.DOUBLE_SPIN
 	{
 		shield_state = SHIELD_STATE.NONE;
 	}
-	
+
 	air_lock_flag = false;
 	is_jumping = false;
 	set_push_anim_by = noone;
 	score_combo = 0;
 	visual_angle = angle > _rotation_bounds[0] && angle < _rotation_bounds[1] ? angle : 0;
-	clear_carry();
-	
+	free_carry_target();
+	reset_carry_flags();
+
 	if !run_on_water && !is_forced_roll
 	{
 		animation = ANIM.MOVE;
 	}
-	
+
 	// Handle is_grounded routines of some actions
 	scr_player_drop_dash();
 	scr_player_hammer_spin();
-	
+
 	if action != ACTION.HAMMER_DASH
 	{
 		action = ACTION.NONE;
 	}
-	
+
 	if animation != ANIM.SPIN
 	{
 		var _diff = radius_y_normal - radius_y;
-		
+
 		// Originals do only QUADRANT.DOWN
 		switch math_get_quadrant(angle)
 		{
@@ -352,7 +353,7 @@ land = function()
 			case QUADRANT.UP:    y += _diff; break;
 			case QUADRANT.RIGHT: x -= _diff; break;
 		}
-		
+
 		radius_x = radius_x_normal;
 		radius_y = radius_y_normal;
 	}
@@ -362,7 +363,7 @@ add_score = function(_score_combo)
 {
 	if _score_combo < 4
 	{
-		global.score_count += score_values[_score_combo]; 
+		global.score_count += score_values[_score_combo];
 	}
 	else
 	{
@@ -376,7 +377,7 @@ roll = function()
 	{
 		audio_sfx_play(snd_roll);
 	}
-	
+
 	y += radius_y - radius_y_spin;
 	radius_x = radius_x_spin;
 	radius_y = radius_y_spin;
@@ -390,19 +391,19 @@ is_invincible = function()
 
 hurt = function(_hazard, _sound = snd_hurt)
 {
-	if state != PLAYER_STATE.DEFAULT || is_invincible()
+	if state >= PLAYER_STATE.MANUAL_NO_INTERACT || is_invincible()
 	{
 		return;
 	}
-	
+
 	var _is_not_shielded_player1 = player_index == 0 && global.player_shields[0] == SHIELD.NONE;
-	
+
 	if _is_not_shielded_player1 && global.player_rings == 0
 	{
 		kill(_sound);
 		return;
 	}
-	
+
 	reset_substate();
 	vel_x = floor(x) < floor(_hazard.x) ? -2 : 2;
 	vel_y = -4;
@@ -412,14 +413,14 @@ hurt = function(_hazard, _sound = snd_hurt)
 	grv = 0.1875;
 	air_lock_flag = true;
 	inv_frames = 120;
-	
+
 	if is_underwater
 	{
 		vel_x *= 0.5;
 		vel_y *= 0.5;
 		grv -= 0.15625;
 	}
-	
+
 	if _is_not_shielded_player1
 	{
 		var _ring_direction = -1;
@@ -427,7 +428,7 @@ hurt = function(_hazard, _sound = snd_hurt)
 		var _ring_speed = 4;
 		var _count = min(global.player_rings, 32);
 
-		for (var _i = 0; _i < _count; _i++) 
+		for (var _i = 0; _i < _count; _i++)
 		{
 			with instance_create(x, y, obj_ring)
 			{
@@ -437,25 +438,25 @@ hurt = function(_hazard, _sound = snd_hurt)
 				vel_x = _ring_speed * dcos(_ring_angle) * -_ring_direction;
 				vel_y = _ring_speed * -dsin(_ring_angle);
 			}
-			
+
 			if _ring_direction == 1
 			{
 				_ring_angle += 22.5;
 			}
-			
+
 			if _i == 15
 			{
 				_ring_speed = 2;
 				_ring_angle = 101.25;
 			}
-			
+
 			_ring_direction *= -1;
 		}
-		
+
 		global.player_rings = 0;
 		global.ring_spill_counter = 256;
 		global.life_rewards[0] = RINGS_THRESHOLD;
-		
+
 		audio_sfx_play(snd_ring_loss);
 	}
 	else
@@ -471,15 +472,15 @@ kill = function(_sound = snd_hurt)
 	{
 		return;
 	}
-	
+
 	if player_index == 0
 	{
 		obj_game.state = GAME_STATE.STOP_OBJECTS;
 		obj_game.allow_pause = false;
 	}
-	
+
 	audio_sfx_play(_sound);
-	
+
 	reset_substate();
 	animation = ANIM.DEATH;
 	state = PLAYER_STATE.DEATH;
@@ -488,7 +489,7 @@ kill = function(_sound = snd_hurt)
 	vel_x = 0;
 	spd = 0;
 	depth = RENDER_DEPTH_PRIORITY + player_index;
-	
+
 	if view_data_ref.index == player_index
 	{
 		view_data_ref.allow_updates = false;
@@ -503,18 +504,18 @@ set_camera_delay = function(_delay)
 	}
 }
 
-clear_carry = function()
+free_carry_target = function()
 {
 	if carry_target != noone
 	{
-		if carry_target.action == ACTION.CARRIED
-		{
-			carry_target.action = ACTION.NONE;
-		}
-		
-		carry_cooldown = 60;
-		carry_target = noone;
+		carry_target.state = PLAYER_STATE.DEFAULT;
 	}
+}
+
+reset_carry_flags = function()
+{
+	carry_target = noone;
+	carry_cooldown = 60;
 }
 
 record_data = function(_insert_pos)
@@ -528,7 +529,7 @@ record_data = function(_insert_pos)
 	[
 		input_copy(input_press), input_copy(input_down), floor(x), floor(y), set_push_anim_by, facing
 	];
-	
+
 	ds_list_insert(recorded_data, _insert_pos, _data);
 	ds_list_delete(recorded_data, recorded_data_length);
 }
@@ -539,7 +540,7 @@ play_tails_sound = function()
 	{
 		return;
 	}
-	
+
 	if cpu_state != CPU_STATE.RESPAWN
 	{
 		audio_sfx_play(flight_timer > 0 ? snd_flight : snd_flight_2);
@@ -556,13 +557,13 @@ set_victory_pose = function()
 	{
 		return;
 	}
-	
+
 	y -= radius_y_normal - radius_y;
 	vel_x = 0;
 	vel_y = 0;
-	state = PLAYER_STATE.MANUAL_INTERACT;
+	state = PLAYER_STATE.MANUAL;
 	animation = ANIM.ACT_CLEAR;
-	
+
 	reset_substate();
 	is_grounded = true;
 }
@@ -585,7 +586,7 @@ clear_solid_push_by = function(_inst_id)
 		{
 			animation = ANIM.MOVE;
 		}
-		
+
 		set_push_anim_by = noone;
 	}
 }
@@ -596,10 +597,10 @@ release_from_solid = function(_inst_id)
 	{
 		is_grounded = false;
 		on_object = noone;
-		
+
 		return true;
 	}
-	
+
 	return false;
 }
 
@@ -643,7 +644,7 @@ if !_is_respawned
 {
 	player_index = PLAYER_COUNT;
 	base_depth = draw_depth(20 + player_index);
-	
+
 	// Cache player count to save iteration time (instance_number is O(n))
 	PLAYER_COUNT++;
 }
@@ -652,53 +653,53 @@ else
 	ds_list_destroy(recorded_data);
 	global.player_shields[player_index] = SHIELD.NONE;
 }
-	
+
 switch player_type
 {
 	case PLAYER.TAILS:
-		
+
 		radius_x_normal = 10;
 		radius_y_normal = 16;
 		radius_x_spin = 8;
 		radius_y_spin = 15;
 		palette_slots = [4, 5, 6];
-			
+
 	break;
-		
+
 	case PLAYER.KNUCKLES:
-		
+
 		radius_x_normal = 10;
 		radius_y_normal = 20;
 		radius_x_spin = 8;
 		radius_y_spin = 15;
 		palette_slots = [7, 8, 9];
-			
+
 	break;
-		
+
 	case PLAYER.AMY:
-		
+
 		radius_x_normal = 10;
 		radius_y_normal = 17;
 		radius_x_spin = 8;
 		radius_y_spin = 13;
 		palette_slots = [10, 11, 12];
-		
+
 	break;
-		
+
 	// PLAYER.SONIC, others
 	default:
-		
+
 		radius_x_normal = 10;
 		radius_y_normal = 20;
 		radius_x_spin = 8;
 		radius_y_spin = 15;
 		palette_slots = [0, 1, 2, 3];
 }
-	
+
 radius_x = radius_x_normal;
 radius_y = radius_y_normal;
 radius_wall = radius_x_normal + 1;
-	
+
 state = PLAYER_STATE.DEFAULT;
 is_grounded = true;
 is_jumping = false;
@@ -767,25 +768,25 @@ cpu_state = CPU_STATE.MAIN;
 cpu_timer_respawn = 0;
 cpu_control_timer = 0;
 cpu_auto_jump = false;
-	
+
 input_lock_control = false;
 input_press = input_create();
 input_down = input_create();
-	
+
 secondary_layer = COLLISION_LAYER.PATH_A;
 shield_state = SHIELD_STATE.NONE;
 facing = 1;
 animation = ANIM.IDLE;
 visual_angle = 0;
 set_push_anim_by = noone;
-	
+
 recorded_data = ds_list_create();
 recorded_data_length = player_index == 0 ? PLAYER_MAX_COUNT * PARAM_CPU_DELAY : PARAM_RECORD_LENGTH;
-	
+
 debug_mode_ind = 0;
 debug_mode_spd = 0;
 debug_mode_array = [];
-	
+
 if player_index == 0
 {
 	// Base object set. More added dynamically in Room Start event
@@ -805,35 +806,35 @@ if player_index == 0
 		obj_sign_post,
 		obj_capsule);
 }
-	
+
 // replay_data is a 2D array for input playback. Each sub-array matches the key order
 // defined in the input_down struct and holds frame counts between input state changes:
 // even indices = released, odd indices = pressed
 //
-// Example: 
-// [ 
-//	  [5, 3, 10], 
+// Example:
+// [
+//	  [5, 3, 10],
 //    [2, 6]
 // ]
 // - up: 5 frames released, 3 held, 10 released
 // - down: 2 released, 6 held
-	
+
 replay_data = [];
 replay_button_timer = array_create(9, -1);
 replay_button_state = array_create(9, 0);
-	
+
 depth = base_depth;
 image_angle = 0;
 image_alpha = 1;
 
 var _ring_data = global.giant_ring_data;
 var _checkpoint_data = global.checkpoint_data;
-	
+
 if array_length(_ring_data) > 0
 {
 	x = _ring_data[0];
 	y = _ring_data[1];
-		
+
 	is_grounded = false;
 }
 else
@@ -847,28 +848,28 @@ else
 	{
 		y -= radius_y;
 	}
-	
+
 	var _floor_dist = tile_check_2v(x - radius_x, y + radius_y - 1, x + radius_x - 1, y + radius_y - 1, 1, secondary_layer);
-	
+
 	if _floor_dist < 14
 	{
 		y += _floor_dist;
 	}
 }
-	
+
 // Fill up initial record data
 for (var _i = 0; _i < recorded_data_length; _i++)
 {
 	record_data(_i);
 }
-	
+
 var _saved_shield = global.player_shields[player_index];
-	
+
 if _saved_shield != SHIELD.NONE
 {
 	instance_create(x, y, obj_shield, { player: id });
 }
-	
+
 if player_type == PLAYER.TAILS
 {
 	with obj_tail
@@ -878,7 +879,7 @@ if player_type == PLAYER.TAILS
 			instance_destroy();
 		}
 	}
-		
+
 	with instance_create(x, y, obj_tail)
 	{
 		player = other.id;
@@ -898,7 +899,7 @@ if !_is_respawned && view_data_ref.index == player_index
 {
 	view_data_ref.raw_x = x - camera_get_width(view_data_ref.index) * 0.5;
 	view_data_ref.raw_y = y - camera_get_height(view_data_ref.index) * 0.5 + 16;
-	
+
 	// Set actual camera position
 	obj_game.update_view_camera_pos(player_index);
 }
@@ -907,7 +908,7 @@ if player_index == 0 && global.player_cpu != PLAYER.NONE
 {
 	player_spawn(x - 16, ystart, global.player_cpu);
 }
-	
+
 // Set default animation and hitbox
 scr_player_animate();
 scr_player_update_hitbox();

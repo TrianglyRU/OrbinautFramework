@@ -9,7 +9,17 @@
 /// @returns {Bool}
 function collision_player(_player, _use_extra_mask = false, _bbleft = bbox_left, _bbtop = bbox_top, _bbright = bbox_right, _bbbottom = bbox_bottom)
 {
-	if !_player.interact_flag || _player.state != PLAYER_STATE.DEFAULT && _player.state != PLAYER_STATE.MANUAL_INTERACT
+	if !_player.interact_flag
+	{
+		return false;
+	}
+	
+	if _player.state == PLAYER_STATE.HURT
+	{
+		return false;
+	}
+	
+	if _player.state >= PLAYER_STATE.MANUAL_NO_INTERACT
 	{
 		return false;
 	}

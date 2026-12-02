@@ -15,6 +15,9 @@ function ConstAnimator(_inst_id) constructor
 	inst_id = _inst_id;
 	inst_id.animator = self;
 	
+	// Disable internal animation system
+	inst_id.image_speed = 0;
+	
 	play_count = 0;
 	duration = 0;
 	timer = 0;
@@ -28,7 +31,6 @@ function ConstAnimator(_inst_id) constructor
 			return;
 		}
 		
-		inst_id.image_speed = 0;
 		inst_id.image_index = _start_frame;
 		inst_id.sprite_index = _sprite_id;
 		duration = _frame_duration;
