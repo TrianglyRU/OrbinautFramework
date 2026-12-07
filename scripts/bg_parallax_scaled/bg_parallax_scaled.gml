@@ -7,8 +7,9 @@
 /// @param {Real} _scroll_y			Vertical scrolling speed multiplier.
 /// @param {Real} _line_factor_x	Target horizontal parallax factor at the bottom of the layer. Used to create a pseudo-3D effect by progressively changing the scroll factor per line.
 /// @param {Real} _line_height		Height of each scrolling line in pixels. Set to 0 to disable.
-/// @param {Real} _scale_target_y	Y position to scale the layer's bottom to. Set to a negative value to disable. If _factor_y is 0, the console will suggest a value for _factor_y. 
-function bg_parallax_scaled(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, _line_factor_x, _line_height, _scale_target_y)
+/// @param {Real} _scale_target_y	Y position to scale the layer's bottom to. Set to a negative value to disable. If _factor_y is 0, the console will suggest a value for _factor_y.
+/// @param {Real} [_frame_duration]	Duration of each animation frame in game steps (default is -1, disabled).
+function bg_parallax_scaled(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, _line_factor_x, _line_height, _scale_target_y, _frame_duration = -1)
 {
 	var _bg_layer_id = layer_background_get_id(_layer);
 	var _sprite_id = layer_background_get_sprite(_bg_layer_id);
@@ -19,7 +20,9 @@ function bg_parallax_scaled(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, 
 	{
 		base_x: layer_get_x(_layer),
 		base_y: layer_get_y(_layer),
-		bg_layer_id: layer_background_get_id(_layer),
+		frame_count: sprite_get_number(_sprite_id),
+		frame_duration: _frame_duration,
+		bg_layer_id: _bg_layer_id,
 	    factor_x: _factor_x,
 	    factor_y: _factor_y,
 		scroll_mult_x: _scroll_x,
@@ -29,8 +32,7 @@ function bg_parallax_scaled(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, 
 		line_height: _line_height,
 		scale_target_y: _scale_target_y,
 		height: _height,
-		texture: _texture,
-		prev_shader: -1,
+		texture: _texture
 	}
 	
 	var _params = obj_game.bg_data[? _layer];
@@ -48,8 +50,8 @@ function bg_parallax_scaled(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, 
 		var _rw = camera_get_view_width(_c);
 		var _rh = camera_get_view_height(_c);
 		
-		var _draw_x = floor((_cx + obj_game.bg_distance_x) * (1 - factor_x)) + base_x - obj_game.bg_distance_x + floor(obj_game.bg_scroll_x * scroll_mult_x);
-		var _draw_y = floor((_cy + obj_game.bg_distance_y) * (1 - factor_y)) + base_y - obj_game.bg_distance_y + floor(obj_game.bg_scroll_y * scroll_mult_y);
+		var _draw_x = base_x + floor((_cx + obj_game.bg_distance_x) * (1 - factor_x)) + floor(obj_game.bg_scroll_x * scroll_mult_x) - obj_game.bg_distance_x;
+		var _draw_y = base_y + floor((_cy + obj_game.bg_distance_y) * (1 - factor_y)) + floor(obj_game.bg_scroll_y * scroll_mult_y) - obj_game.bg_distance_y;
 		var _scale_y;
 		
 		if scale_target_y != -1
@@ -64,6 +66,11 @@ function bg_parallax_scaled(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, 
 	    layer_x(layer_id, _draw_x);
 	    layer_y(layer_id, _draw_y);
 		layer_background_yscale(bg_layer_id, _scale_y);
+		
+		if frame_duration > 0
+		{
+			layer_background_index(bg_layer_id, floor(FRAME_COUNTER / frame_duration) % frame_count);
+		}
 		
 		if line_height <= 0
 		{
@@ -80,13 +87,14 @@ function bg_parallax_scaled(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, 
 			surface_resize(obj_game.bg_helper_surface, _rw, _rh);
 		}
 		
-		prev_shader = shader_current();
+		obj_game.bg_prev_shader = shader_current();
 		
 		surface_set_target(obj_game.bg_helper_surface);
 		draw_clear_alpha(c_white, 0);
-	
-		// Views the same room area as the camera (draw in room coordinates)
+		
+		// View the same room area as the camera (draw in room coordinates)
 		camera_apply(_c);
+		
 		shader_reset();
 		shader_line_scroll(_cx, _draw_x, _draw_y, height, _scale_y, texture, line_factor_x - factor_x, line_height);
 	}));
@@ -104,13 +112,16 @@ function bg_parallax_scaled(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, 
 		}
 		
 		var _c = view_camera[view_current];
+		var _prev_shader = obj_game.bg_prev_shader;
+		
+		obj_game.bg_prev_shader = -1;
 		
 		shader_reset();
 		surface_reset_target();
 		
-		if prev_shader != -1
+		if _prev_shader != -1
 		{
-			shader_set(prev_shader);
+			shader_set(_prev_shader);
 		}
 		
 		draw_surface(obj_game.bg_helper_surface, camera_get_view_x(_c), camera_get_view_y(_c));
