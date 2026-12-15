@@ -1,14 +1,14 @@
 switch state
 {
 	case SIGN_POST_STATE.IDLE:
-
+		
 		var _player = player_get(0);
-
-		if !point_in_rectangle(floor(_player.x), floor(_player.y), bbox_left, bbox_top, bbox_right - 1, bbox_bottom - 1)
+		
+		if floor(_player.x) < x
 		{
 			break;
 		}
-
+		
 		if _player.super_timer > 0 && instance_exists(obj_rm_stage)
 		{
 			audio_bgm_play(obj_rm_stage.bgm_track);

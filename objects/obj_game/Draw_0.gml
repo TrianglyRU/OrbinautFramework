@@ -17,11 +17,11 @@ var _deform_count = ds_list_size(deformations_data);
 
 if _deform_count > 0
 {
-	// Rectangle mask for the deformation effect (outside is primary, inside is secondary)
+	// Rectangle mask (outside is primary, inside is secondary)
 	var _deform_ss_bound = deformation_bound - _camera_y;
 	var _deform_mask = [0, _deform_ss_bound * _scale_y_factor, _wport, _hport];
 
-	// Set the deformation filter for the current view
+	// Apply the deformation filter for the current view
 	for (var _i = 0; _i < _deform_count; _i++)
 	{
 	    var _data = deformations_data[| _i];
@@ -56,11 +56,11 @@ if _deform_count > 0
 
 if ds_map_size(palette_maps) > 0
 {
-	// Rectangle mask for the palette shader (outside is primary, inside is secondary)
+	// Rectangle mask (outside is primary, inside is secondary)
 	var _palette_ss_bound = palette_bound - _camera_y;
 	var _palette_mask = [0, _palette_ss_bound * _scale_y_factor, _wport, _hport];
 	
-	// Set the palette shader for the current view
+	// Prepare the palette shader for the current view
 	shader_set(sh_palette_multimap);
 	shader_set_uniform_f_array(shader_get_uniform(sh_palette_multimap, "u_context_rect"), _palette_mask);
 	shader_reset();

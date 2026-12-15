@@ -29,7 +29,7 @@ enum SAVE_DATA_STATE
 #macro PLAYER_COUNT obj_game.player_count
 #macro FOR_EACH_PLAYER for (var _p = 0; _p < PLAYER_COUNT; _p++)
 
-state = GAME_STATE.NORMAL; 
+state = GAME_STATE.NORMAL;
 frame_counter = 0;
 oscillation_angle = 0;
 player_count = 0;
@@ -209,6 +209,7 @@ fade_out_action = undefined;
 
 if fade_effect != -1
 {
+	layer_depth(layer, 0);
 	layer_set_fx(layer, fade_effect);
 }
 
@@ -251,7 +252,12 @@ palette_entry_previous = undefined;
 
 #region RENDERER
 
-depth = 16000;
+enum SCALE_MODE
+{
+	STRETCH,
+	FIT,
+	INTEGER
+}
 
 #macro draw_colour draw_get_colour()
 #macro draw_color draw_get_colour()
@@ -309,11 +315,16 @@ update_view_camera_pos = function(_index)
     camera_set_view_pos(view_camera[_index], _x - CAMERA_HORIZONTAL_BUFFER, _y);
 }
 
+// Make this object be the first one to run its Draw Events
+depth = 16000;
+
 var _startup_info = room_get_info(rm_startup);
 var _w = _startup_info.width;
 var _h = _startup_info.height;
 
+display_set_gui_size(_w, _h);
 surface_resize(application_surface, _w, _h);
+application_surface_draw_enable(false);
 
 FOR_EACH_VIEW
 {

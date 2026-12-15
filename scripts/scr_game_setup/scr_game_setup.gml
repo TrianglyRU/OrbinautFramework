@@ -14,6 +14,7 @@ function scr_game_setup()
 	global.gamepad_rumble = false;
 	global.music_volume = 0.5;
 	global.sound_volume = 0.5;
+	global.scale_mode = SCALE_MODE.FIT;
 	global.window_scale = 2;
 	global.vsync = true;
 	global.start_fullscreen = false;

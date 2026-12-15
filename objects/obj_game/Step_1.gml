@@ -180,7 +180,7 @@ if state != GAME_STATE.STOP_ALL
 } 
 else with obj_gui_pause
 {
-	event_user(0);
+	event_user(1);
 }
 
 if state == GAME_STATE.NORMAL

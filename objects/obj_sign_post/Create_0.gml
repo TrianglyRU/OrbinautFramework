@@ -29,4 +29,3 @@ ring_sparkle_pos =
 
 // A hack so we can load the object at any height
 image_yscale *= 999;
-mask_index = sprite_index;
