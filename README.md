@@ -31,7 +31,11 @@ The framework is complete, with all features working as intended and ready for u
 
 Please credit us as Team Orbinaut
 
-Even though the license does not prohibit it, we'd like to ask that you do not distribute modified versions of the framework. Thank you!
+#### Restrictions
+
+Use of the framework is prohibited if you plan to use AI-generated *assets* in it. While we cannot enforce this, no support from our side will be provided in such cases
+
+Even though the license does not prohibit it, we kindly ask that you do not distribute modified versions of the framework. Thank you for understanding!
 
 ## Credits
 
