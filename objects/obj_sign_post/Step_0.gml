@@ -4,7 +4,7 @@ switch state
 		
 		var _player = player_get(0);
 		
-		if floor(_player.x) < x
+		if !point_in_rectangle(floor(_player.x), floor(_player.y), bbox_left, bbox_top, bbox_right - 1, bbox_bottom - 1)
 		{
 			break;
 		}

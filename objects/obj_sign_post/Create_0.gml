@@ -27,5 +27,5 @@ ring_sparkle_pos =
 	-16, 8,  0, -8, -8, 0,   8,  16		// y
 ];
 
-// A hack so we can load the object at any height
+// A hack so we can load the object at any height and have its collision mask be stretched
 image_yscale *= 999;

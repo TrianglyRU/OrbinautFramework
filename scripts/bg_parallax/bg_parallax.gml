@@ -17,6 +17,7 @@ function bg_parallax(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, _frame_
 	
 	obj_game.bg_data[? _layer] =
 	{
+		visibility: array_create(8, true),
 		base_x: layer_get_x(_layer),
 		base_y: layer_get_y(_layer),
 		frame_count: sprite_get_number(_sprite_id),
@@ -35,6 +36,13 @@ function bg_parallax(_layer, _factor_x, _factor_y, _scroll_x, _scroll_y, _frame_
 	{
 		if event_type != ev_draw || event_number != ev_draw_normal
 	    {
+			return;
+		}
+		
+		layer_background_visible(bg_layer_id, visibility[view_current]);
+		
+		if !visibility[view_current]
+		{
 			return;
 		}
 		

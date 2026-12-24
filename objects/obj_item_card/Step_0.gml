@@ -1,10 +1,10 @@
 switch state
 {
-    case ITEMCARD_STATE.MOVE:
+    case ITEM_CARD_STATE.MOVE:
     
         if vel_y >= 0
         {
-			state = ITEMCARD_STATE.IDLE;
+			state = ITEM_CARD_STATE.IDLE;
 	        wait_timer = 29;
 			
 	        var _player = player_get(0);
@@ -133,7 +133,7 @@ switch state
 		
     break;
     
-    case ITEMCARD_STATE.IDLE:
+    case ITEM_CARD_STATE.IDLE:
     
         if --wait_timer == 0
         {

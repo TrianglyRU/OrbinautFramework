@@ -41,7 +41,7 @@ function scr_player_balance()
 		{	
 			_balance_left(tile_check_v(x + 5, y + radius_y - 1, 1, secondary_layer) >= 12);
 		}
-		else
+		else if floor_angle_side == -1
 		{
 			_balance_right(tile_check_v(x - 6, y + radius_y - 1, 1, secondary_layer) >= 12);
 		}

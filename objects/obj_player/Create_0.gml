@@ -717,7 +717,7 @@ vel_x = 0;
 vel_y = 0;
 spd = 0;
 angle = 0;
-floor_angle_side = -1;
+floor_angle_side = 0;
 grv = PARAM_GRV_DEFAULT;
 
 acc_glide = 0;

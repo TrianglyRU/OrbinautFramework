@@ -271,6 +271,7 @@
     {"id":{"name":"audio_sfx_play","path":"scripts/audio_sfx_play/audio_sfx_play.yy",},},
     {"id":{"name":"bg_clear_data","path":"scripts/bg_clear_data/bg_clear_data.yy",},},
     {"id":{"name":"bg_copy","path":"scripts/bg_copy/bg_copy.yy",},},
+    {"id":{"name":"bg_get_set_layer_data","path":"scripts/bg_get_set_layer_data/bg_get_set_layer_data.yy",},},
     {"id":{"name":"bg_parallax_scaled","path":"scripts/bg_parallax_scaled/bg_parallax_scaled.yy",},},
     {"id":{"name":"bg_parallax","path":"scripts/bg_parallax/bg_parallax.yy",},},
     {"id":{"name":"camera_get_culling_height","path":"scripts/camera_get_culling_height/camera_get_culling_height.yy",},},
